@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>الشركة الافتراضية — نموذج عرض</title>
+<meta name="description" content="شركة افتراضية تجريبية: أقسام وموظف افتراضي في كل قسم بيرد على أسئلتك بمنطق جاهز — نموذج عرض من غير أي بيانات حقيقية.">
+<meta name="theme-color" content="#0d2440">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230d2440'/%3E%3Ctext x='32' y='44' font-size='34' font-family='Segoe UI,Tahoma' text-anchor='middle' fill='%23d8a13a'%3Eد%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="#top" aria-label="ديمو">
+      <span class="brand-mark" aria-hidden="true">د</span>
+      <span class="brand-text">
+        <strong>ديمو</strong>
+        <small>شركة افتراضية للعرض</small>
+      </span>
+    </a>
+    <nav class="topnav">
+      <a href="#hall">القاعة</a>
+      <a href="#departments">الأقسام</a>
+      <a href="#how">إزاي بتشتغل</a>
+      <a href="#contact">تواصل</a>
+    </nav>
+    <span class="pill-demo">نسخة تجريبية</span>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <div class="wrap hero-in">
+      <div class="hero-copy">
+        <span class="eyebrow">الشركة الافتراضية</span>
+        <h1>كل قسم في الشركة… وله موظف بيرد عليك</h1>
+        <p class="lede">
+          سبعة أقسام، وفي كل قسم موظف افتراضي عنده بيانات قسمه: أصناف وأرصدة، موردين وأوامر شراء،
+          عملاء وعروض أسعار، فواتير ومستحقات، فريق وإجازات، حملات تسويق، وملاحظات مراجعة داخلية. اسأله بالعربي وهيرد عليك بالأرقام.
+        </p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" type="button" data-open-dept="sales">جرّب: كلّم مدير المبيعات</button>
+          <a class="btn btn-ghost" href="#departments">شوف كل الأقسام</a>
+        </div>
+        <p class="hero-note">منطق جاهز من بيانات الشركة + ذكاء اصطناعي — بدون أي اشتراك مدفوع.</p>
+      </div>
+      <div class="hero-card" aria-hidden="true">
+        <div class="hero-card-top">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          <span class="hero-card-title">ملخص الشهر — ديسمبر ٢٠٢٦</span>
+        </div>
+        <div id="heroKpis" class="hero-kpis"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="kpis" aria-label="أرقام الشركة">
+    <div class="wrap">
+      <div id="kpiGrid" class="kpi-grid"></div>
+    </div>
+  </section>
+
+  <section id="hall" class="hall">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>قاعة الشركة</h2>
+        <p>سبعة موظفين، كل واحد على قاعدته. اضغط على أي روبوت وابدأ الكلام معاه.</p>
+      </div>
+      <div class="hall-stage" id="hallStage">
+        <canvas id="hall3d" aria-label="مشهد ثلاثي الأبعاد لأقسام الشركة"></canvas>
+        <div class="hall-hud">
+          <span>مبيعات ديسمبر</span>
+          <b id="hallHudNum">0</b>
+          <i>ج.م</i>
+        </div>
+        <div class="hall-hint">اضغط على أي روبوت 👆</div>
+        <div class="hall-fallback" id="hallFallback" hidden>
+          المتصفح مش بيدعم WebGL، فالمشهد ثلاثي الأبعاد مش هيظهر — استخدم كروت الأقسام تحت.
+        </div>
+      </div>
+      <div class="hall-legend" id="hallLegend" aria-label="أقسام الشركة"></div>
+    </div>
+  </section>
+
+  <section id="departments" class="departments">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>الأقسام</h2>
+        <p>اضغط على أي قسم وابدأ الكلام مع الموظف المسؤول.</p>
+      </div>
+      <div id="deptGrid" class="dept-grid"></div>
+    </div>
+  </section>
+
+  <section id="how" class="how">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>إزاي النسخة دي بتشتغل</h2>
+        <p>فكرة واضحة، وتنفيذ بسيط يقدر يتحوّل بعدين لموظفين بذكاء اصطناعي حقيقي.</p>
+      </div>
+      <div class="how-grid">
+        <article class="how-card">
+          <span class="how-num">١</span>
+          <h3>بيانات القسم</h3>
+          <p>كل قسم عنده بياناته في ملف واحد: أصناف، موردين، عملاء، فواتير، فريق. الأرقام اللي بتشوفها في الردود جاية من نفس الملف.</p>
+        </article>
+        <article class="how-card">
+          <span class="how-num">٢</span>
+          <h3>منطق الرد</h3>
+          <p>الموظف بيفهم الكلمات المفتاحية والأصناف اللي في سؤالك، ويرد بالحسبة الصح: رصيد، سعر، مستحقات، إجازات.</p>
+        </article>
+        <article class="how-card">
+          <span class="how-num">٣</span>
+          <h3>جاهز للتطوير</h3>
+          <p>نفس الواجهة تقدر تتوصل بعدين بموديل ذكاء اصطناعي أو ببرنامج شركة حقيقي، من غير ما يتغير الشكل.</p>
+        </article>
+      </div>
+      <p class="how-note">كل الأرقام والأسماء هنا تجريبية للعرض فقط.</p>
+    </div>
+  </section>
+
+  <section id="contact" class="contact">
+    <div class="wrap contact-in">
+      <div>
+        <h2>شركة ديمو للتوريدات — نموذج عرض</h2>
+        <p id="contactLine"></p>
+      </div>
+      <div class="contact-links">
+        <a id="contactPhone" class="btn btn-primary" href="#">اتصال</a>
+        <a class="btn btn-ghost" href="mailto:hello@demo.example">كلّمنا</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-in">
+    <span>© <span id="year"></span> شركة ديمو للتوريدات — نموذج عرض تجريبي · <a href="mailto:hello@demo.example" style="color:inherit">hello@demo.example</a></span>
+    <span>بيانات وهمية بالكامل · واجهة عربية · تعمل على الموبايل والكمبيوتر</span>
+  </div>
+</footer>
+
+<!-- Chat panel -->
+<div id="chatOverlay" class="chat-overlay" hidden></div>
+<aside id="chatPanel" class="chat" aria-hidden="true" aria-label="محادثة الموظف">
+  <header class="chat-head">
+    <button id="chatClose" class="chat-close" type="button" aria-label="إغلاق">✕</button>
+    <span id="chatAvatar" class="avatar avatar-lg" aria-hidden="true">؟</span>
+    <div class="chat-head-info">
+      <strong id="chatName">—</strong>
+      <span id="chatRole">—</span>
+    </div>
+    <span id="aiBadge" class="ai-badge" hidden>AI</span>
+    <button id="speakBtn" class="icon-btn" type="button" aria-label="قراءة الردود بصوت" aria-pressed="false" title="قراءة الردود بصوت">🔇</button>
+    <span class="status"><i></i> متاح</span>
+  </header>
+  <div id="chatBody" class="chat-body" role="log" aria-live="polite"></div>
+  <div id="chatChips" class="chat-chips"></div>
+  <form id="chatForm" class="chat-form" autocomplete="off">
+    <button id="micBtn" class="icon-btn mic" type="button" aria-label="اتكلم بالميكروفون" title="اتكلم">🎤</button>
+    <input id="chatInput" type="text" placeholder="اكتب سؤالك هنا…" aria-label="رسالتك" maxlength="300">
+    <button type="submit" aria-label="إرسال">إرسال</button>
+  </form>
+  <div id="toast" class="toast" role="status" hidden></div>
+</aside>
+
+<noscript><p style="padding:24px;text-align:center">المحتوى ده محتاج JavaScript شغال في المتصفح.</p></noscript>
+
+<script src="./data.js"></script>
+<script src="./three-boot.js"></script>
+</body>
+</html>
