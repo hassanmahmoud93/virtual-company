@@ -7,7 +7,7 @@
       document.body.appendChild(s);
     });
   }
-  function start() { return load('./app.js').then(function () { return load('./scene3d.js'); }); }
+  function start() { return load('./app.js?v=2').then(function () { return load('./scene3d.js?v=2'); }); }
   function cdn() {
     return load('https://cdn.jsdelivr.net/npm/three@0.150.1/build/three.min.js').then(start).catch(function () {});
   }
