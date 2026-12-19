@@ -264,14 +264,15 @@
   }
 
   /* ---------- توزيع ---------- */
+  const U = window.VC_UNITS || null;
   const STATS = {
-    purchasing: [() => (typeof SUPPLIERS !== "undefined" ? SUPPLIERS.length : 0), "موردين"],
-    warehouse: [() => (typeof ITEMS !== "undefined" ? ITEMS.length : 0), "صنف"],
-    sales: [() => (typeof CUSTOMERS !== "undefined" ? CUSTOMERS.length : 0), "عملاء"],
-    accounting: [() => (typeof INVOICES !== "undefined" ? INVOICES.length : 0), "فواتير"],
-    marketing: [() => (typeof MARKETING !== "undefined" ? MARKETING.instagram.followers : 0), "متابع"],
-    audit: [() => (typeof AUDIT !== "undefined" ? AUDIT.findings.filter((f) => f.status === "مفتوحة").length : 0), "ملاحظة"],
-    hr: [() => (typeof TEAM !== "undefined" ? TEAM.length : 0), "أفراد"]
+    purchasing: [() => (typeof SUPPLIERS !== "undefined" ? SUPPLIERS.length : 0), (U ? U.purchasing : "موردين")],
+    warehouse: [() => (typeof ITEMS !== "undefined" ? ITEMS.length : 0), (U ? U.warehouse : "صنف")],
+    sales: [() => (typeof CUSTOMERS !== "undefined" ? CUSTOMERS.length : 0), (U ? U.sales : "عملاء")],
+    accounting: [() => (typeof INVOICES !== "undefined" ? INVOICES.length : 0), (U ? U.accounting : "فواتير")],
+    marketing: [() => (typeof MARKETING !== "undefined" ? MARKETING.instagram.followers : 0), (U ? U.marketing : "متابع")],
+    audit: [() => (typeof AUDIT !== "undefined" ? AUDIT.findings.filter((f) => f.status === "مفتوحة").length : 0), (U ? U.audit : "ملاحظة")],
+    hr: [() => (typeof TEAM !== "undefined" ? TEAM.length : 0), (U ? U.hr : "أفراد")]
   };
 
   // شاشة كبيرة: صف واحد قريب بيملا العرض · موبايل: صفين 4+3

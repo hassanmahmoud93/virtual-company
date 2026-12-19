@@ -7,10 +7,16 @@
 
   /* ---------------- helpers ---------------- */
   const $ = (s, r) => (r || document).querySelector(s);
-  const fmt = (n) => Number(n).toLocaleString("en-US") + " ج.م";
+  const LANG = window.VC_LANG === "en" ? "en" : "ar";
+  const I18N = (window.VC_I18N && window.VC_I18N.en) || {};
+  const tr = (k, d) => (LANG === "en" && I18N[k]) ? I18N[k] : d;
+  const L = (ar) => (LANG === "en" && I18N[ar]) ? I18N[ar] : ar;
+  const CUR = LANG === "en" ? "EGP" : "ج.م";
+  const fmt = (n) => Number(n).toLocaleString("en-US") + " " + CUR;
   const num = (n) => Number(n).toLocaleString("en-US");
   const AR_M = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
-  const fmtDate = (iso) => { const p = String(iso).split("-"); return p.length === 3 ? `${+p[2]} ${AR_M[+p[1] - 1]}` : iso; };
+  const EN_M = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const fmtDate = (iso) => { const p = String(iso).split("-"); const M = LANG === "en" ? EN_M : AR_M; return p.length === 3 ? `${+p[2]} ${M[+p[1] - 1]}` : iso; };
 
   function norm(s) {
     return (s || "").toString().toLowerCase()
@@ -69,7 +75,8 @@
   }
 
   const SUP_BY_CAT = { EL: "كهرباء", PL: "سباكة", MT: "موتورات وطلمبات", TL: "عدد وأدوات", PT: "سباكة", OF: "أدوات مكتبية", CL: "نظافة وبوفيه" };
-  const supForItem = (it) => SUPPLIERS.find((s) => s.cat === SUP_BY_CAT[it.code.slice(0, 2)]) || SUPPLIERS[0];
+  const SUP_BY_CAT_EN = { EL: "Electrical", PL: "Plumbing", MT: "Motors & pumps", TL: "Tools", PT: "Plumbing", OF: "Office supplies", CL: "Cleaning & pantry" };
+  const supForItem = (it) => SUPPLIERS.find((s) => s.cat === (LANG === "en" ? SUP_BY_CAT_EN : SUP_BY_CAT)[it.code.slice(0, 2)]) || SUPPLIERS[0];
   const lowStock = () => ITEMS.filter((i) => i.stock < i.min);
   const openPOs = () => PURCHASE_ORDERS.filter((p) => p.status !== "تم الاستلام");
   const dueInvoices = () => INVOICES.filter((i) => i.status === "مستحقة");
@@ -337,6 +344,11 @@
   ];
 
 
+  /* ---------------- language: pick the department set ---------------- */
+  const DEPT_LIST = (LANG === "en" && window.VC_EN_DEPTS)
+    ? window.VC_EN_DEPTS.map((d) => Object.assign({}, d, { icon: ICONS[d.iconKey] || "" }))
+    : DEPARTMENTS;
+
   /* ---------------- AI (Cloudflare Worker) ---------------- */
   const AI = { url: "https://united-ai.aboalih858.workers.dev", ready: false };
 
@@ -490,7 +502,7 @@
             this.speakOn = false;
             sp.setAttribute("aria-pressed", "false");
             sp.textContent = "🔇";
-            sp.title = "الصوت مقفول — اضغط للتشغيل";
+            sp.title = L("الصوت مقفول — اضغط للتشغيل");
             try { localStorage.setItem("vc-speak", "0"); } catch (e) {}
             if (this.synth) this.synth.cancel();
             this.toast("الصوت اتقفل — الردود هتظهر كتابة بس");
@@ -526,7 +538,7 @@
       try {
         if (!this.recog) {
           const r = new this.SR();
-          r.lang = "ar-EG";
+          r.lang = LANG === "en" ? "en-US" : "ar-EG";
           r.interimResults = true;
           r.continuous = false;
           r.maxAlternatives = 1;
@@ -552,7 +564,7 @@
               "audio-capture": "مفيش ميكروفون متاح على الجهاز.",
               "network": "التحويل للكلام محتاج إنترنت — جرّب تاني."
             };
-            this.toast(map[e.error] || "الصوت مش شغال دلوقتي — اكتب سؤالك عادي.");
+            this.toast(L(map[e.error] || "الصوت مش شغال دلوقتي — اكتب سؤالك عادي."));
           };
           r.onend = () => { this.listening = false; if (mic) mic.classList.remove("on"); };
           this.recog = r;
@@ -601,7 +613,7 @@
       if (sp) {
         sp.setAttribute("aria-pressed", "true");
         sp.textContent = "🔊";
-        sp.title = "الصوت شغال — اضغط للإيقاف";
+        sp.title = L("الصوت شغال — اضغط للإيقاف");
       }
       try { localStorage.setItem("vc-speak", "1"); } catch (e) {}
       if (!silent) this.toast("الصوت شغال — هقرا الردود");
@@ -613,18 +625,21 @@
         this.synth.cancel();
         const u = new SpeechSynthesisUtterance(" ");
         u.volume = 0;
-        u.lang = "ar-EG";
+        u.lang = LANG === "en" ? "en-US" : "ar-EG";
         u.onend = () => { this._primed = true; };
         this.synth.speak(u);
         this._primed = true;
       } catch (e) {}
     },
     pickVoice(order) {
-      const vs = (this.synth.getVoices() || []).filter((v) => /^ar/i.test(v.lang));
+      const vs = (this.synth.getVoices() || []).filter((v) => (LANG === "en" ? /^en/i : /^ar/i).test(v.lang));
       if (!vs.length) return null;
       return vs[Math.abs(order) % vs.length];
     },
-    play(text, dept) { return AudioPlayer(text, dept); },
+    play(text, dept) {
+      if (LANG === "en") { this.speak(text, dept); return Promise.resolve(); }
+      return AudioPlayer(text, dept);
+    },
     speak(text, dept, quiet) {
       if (!this.synth || !text || !this.speakOn) return;
       const clean = String(text).replace(/[•·—–_*#]/g, " ").replace(/\s+/g, " ").slice(0, 600);
@@ -635,7 +650,7 @@
           if (this.synth.paused) this.synth.resume();
           const u = new SpeechSynthesisUtterance(clean);
           const voice = this.pickVoice(order < 0 ? 0 : order);
-          if (voice) { u.voice = voice; u.lang = voice.lang; } else { u.lang = "ar"; }
+          if (voice) { u.voice = voice; u.lang = voice.lang; } else { u.lang = LANG === "en" ? "en-US" : "ar"; }
           u.rate = v.rate;
           u.pitch = v.pitch;
           u.volume = 1;
@@ -667,7 +682,7 @@
     toast(msg) {
       const t = $("#toast");
       if (!t) return;
-      t.textContent = msg;
+      t.textContent = L(msg);
       t.hidden = false;
       clearTimeout(this._tt);
       this._tt = setTimeout(() => { t.hidden = true; }, 3200);
@@ -676,14 +691,22 @@
 
   /* ---------------- global intents ---------------- */
   function globalReply(q) {
-    const t = norm(q);
-    if (/^(السلام|سلام|هاي|هلا|اهلا|أهلا|ازيك|ازيكم|صباح|مساء)/.test(t) || hasAny(t, ["السلام عليكم", "صباح الخير", "مساء الخير", "اخبارك"]))
+    const g = norm(q);
+    if (LANG === "en") {
+      if (/^(hi|hello|hey|good morning|good afternoon|good evening|salam|salaam)\b/.test(g) || hasAny(g, ["hello there", "good day"]))
+        return tr("greet.reply", "");
+      if (hasAny(g, ["thank", "thanks", "appreciate it"])) return tr("thanks.reply", "");
+      if (hasAny(g, ["who are you", "what are you", "your name", "what can you do", "what do you do", "help"])) return tr("who.reply", "");
+      if (hasAny(g, ["goodbye", "bye", "see you", "that's all"])) return tr("bye.reply", "");
+      return null;
+    }
+    if (/^(السلام|سلام|هاي|هلا|اهلا|أهلا|ازيك|ازيكم|صباح|مساء)/.test(g) || hasAny(g, ["السلام عليكم", "صباح الخير", "مساء الخير", "اخبارك"]))
       return "وعليكم السلام ورحمة الله 🌿\nأنا تحت أمرك — اسألني في أي حاجة تخص القسم وأنا أرد عليك بالأرقام.";
-    if (hasAny(t, ["شكرا", "شكرًا", "تسلم", "متشكر", "برافو"]))
+    if (hasAny(g, ["شكرا", "شكرًا", "تسلم", "متشكر", "برافو"]))
       return "العفو 🙏 أي حاجة تانية تحت أمرك.";
-    if (hasAny(t, ["مين انت", "انت مين", "اسمك", "بتعمل ايه", "بتعرف", "مساعدة", "ساعدني", "help"]))
+    if (hasAny(g, ["مين انت", "انت مين", "اسمك", "بتعمل ايه", "بتعرف", "مساعدة", "ساعدني", "help"]))
       return "أنا الموظف المسؤول عن القسم ده في الشركة الافتراضية.\nشغلي إني أرد على أسئلتك من بيانات القسم نفسها: أرقام، حالات، وإجراءات.\nاكتب سؤالك عادي بالعربي، أو اختار من الأسئلة السريعة تحت.";
-    if (hasAny(t, ["مع السلامه", "مع السلامة", "باي", "سلام"]))
+    if (hasAny(g, ["مع السلامه", "مع السلامة", "باي", "سلام"]))
       return "في رعاية الله 👋 أي وقت تحتاجني أنا هنا.";
     return null;
   }
@@ -706,10 +729,10 @@
   /* ---------------- render: page ---------------- */
   function heroKpis() {
     const items = [
-      { v: fmt(FINANCE.salesMonth), l: "مبيعات الشهر" },
-      { v: num(openPOs().length), l: "أوامر شراء مفتوحة" },
-      { v: num(lowStock().length), l: "أصناف تحت الحد" },
-      { v: fmt(totalDue()), l: "مستحقات العملاء" }
+      { v: fmt(FINANCE.salesMonth), l: tr("kpi.heroSales", "مبيعات الشهر") },
+      { v: num(openPOs().length), l: tr("kpi.heroPO", "أوامر شراء مفتوحة") },
+      { v: num(lowStock().length), l: tr("kpi.heroLow", "أصناف تحت الحد") },
+      { v: fmt(totalDue()), l: tr("kpi.heroDue", "مستحقات العملاء") }
     ];
     $("#heroKpis").innerHTML = items.map((i) =>
       `<div class="hero-kpi"><b>${i.v}</b><span>${i.l}</span></div>`).join("");
@@ -718,11 +741,11 @@
   function kpiCards() {
     const pct = Math.round((FINANCE.salesMonth / COMPANY.salesTarget) * 100);
     const cards = [
-      { v: fmt(FINANCE.salesMonth), l: "مبيعات " + COMPANY.month, note: `${pct}% من الهدف`, accent: "#1f7a52" },
-      { v: fmt(totalDue()), l: "مستحقات على العملاء", note: `${dueInvoices().length} فواتير`, accent: "#8a5a1c", warn: true },
-      { v: num(openPOs().length), l: "أوامر شراء مفتوحة", note: "بانتظار موافقة أو توريد", accent: "#2b5c9b" },
-      { v: num(lowStock().length), l: "أصناف تحت الحد الأدنى", note: "محتاجة توريد", accent: "#b83b3b", warn: true },
-      { v: fmt(totalStockValue()), l: "قيمة المخزون", note: `${ITEMS.length} صنف`, accent: "#6b4a8f" }
+      { v: fmt(FINANCE.salesMonth), l: (LANG === "en" ? COMPANY.month + " sales" : "مبيعات " + COMPANY.month), note: `${pct}${tr("kpi.ofTarget", "% من الهدف")}`, accent: "#1f7a52" },
+      { v: fmt(totalDue()), l: tr("kpi.receivables", "مستحقات على العملاء"), note: `${dueInvoices().length} ${tr("kpi.invoicesN", "فواتير")}`, accent: "#8a5a1c", warn: true },
+      { v: num(openPOs().length), l: tr("kpi.openPO", "أوامر شراء مفتوحة"), note: tr("kpi.openPONote", "بانتظار موافقة أو توريد"), accent: "#2b5c9b" },
+      { v: num(lowStock().length), l: tr("kpi.low", "أصناف تحت الحد الأدنى"), note: tr("kpi.lowNote", "محتاجة توريد"), accent: "#b83b3b", warn: true },
+      { v: fmt(totalStockValue()), l: tr("kpi.stockValue", "قيمة المخزون"), note: `${ITEMS.length} ${tr("kpi.itemsN", "صنف")}`, accent: "#6b4a8f" }
     ];
     $("#kpiGrid").innerHTML = cards.map((c) =>
       `<div class="kpi" style="--accent:${c.accent}"><b>${c.v}</b><span>${c.l}</span><em class="${c.warn ? "warn" : ""}">${c.note}</em></div>`).join("");
@@ -846,14 +869,14 @@
   function initials(name) { return name.trim().split(" ").slice(0, 2).map((w) => w[0]).join(""); }
 
   function deptCards() {
-    $("#deptGrid").innerHTML = DEPARTMENTS.map((d) => {
-      const stat = d.id === "purchasing" ? `${SUPPLIERS.length} موردين`
-        : d.id === "warehouse" ? `${ITEMS.length} صنف`
-        : d.id === "sales" ? `${CUSTOMERS.length} عملاء`
-        : d.id === "accounting" ? `${INVOICES.length} فواتير`
-        : d.id === "marketing" ? `${MARKETING.instagram.followers} متابع`
-        : d.id === "audit" ? `${AUDIT.findings.filter((f) => f.status === "مفتوحة").length} ملاحظات مفتوحة`
-        : `${TEAM.length} أفراد`;
+    $("#deptGrid").innerHTML = DEPT_LIST.map((d) => {
+      const stat = d.id === "purchasing" ? `${SUPPLIERS.length} ${tr("stat.suppliers", "موردين")}`
+        : d.id === "warehouse" ? `${ITEMS.length} ${tr("stat.items", "صنف")}`
+        : d.id === "sales" ? `${CUSTOMERS.length} ${tr("stat.customers", "عملاء")}`
+        : d.id === "accounting" ? `${INVOICES.length} ${tr("stat.invoices", "فواتير")}`
+        : d.id === "marketing" ? `${MARKETING.instagram.followers} ${tr("stat.followers", "متابع")}`
+        : d.id === "audit" ? `${AUDIT.findings.filter((f) => f.status === "مفتوحة").length} ${tr("stat.findings", "ملاحظات مفتوحة")}`
+        : `${TEAM.length} ${tr("stat.team", "أفراد")}`;
       return `<article class="dept" style="--accent:${d.accent}">
         <div class="dept-top">
           <span class="dept-icon">${d.icon}</span>
@@ -866,17 +889,19 @@
           ${avatarSVG(d, 52)}
           <span class="emp-info"><b>${d.employee}</b><span>${d.role}</span></span>
         </div>
-        <div class="dept-q">جرب تسأل: <b>${d.sample}</b></div>
-        <button class="dept-btn" type="button" data-open-dept="${d.id}">كلّم ${d.employee.split(" ")[0]} ←</button>
+        <div class="dept-q">${tr("dept.tryAsk", "جرب تسأل:")} <b>${d.sample}</b></div>
+        <button class="dept-btn" type="button" data-open-dept="${d.id}">${tr("dept.chatWith", "كلّم")} ${d.employee.split(" ")[0]} ${LANG === "en" ? "→" : "←"}</button>
       </article>`;
     }).join("");
   }
 
   function contactInfo() {
-    $("#contactLine").textContent = `${COMPANY.address} · تليفون ${COMPANY.phone} · ${COMPANY.month}`;
+    $("#contactLine").textContent = LANG === "en"
+      ? `${COMPANY.address} · ${COMPANY.phone} · ${COMPANY.month}`
+      : `${COMPANY.address} · تليفون ${COMPANY.phone} · ${COMPANY.month}`;
     const a = $("#contactPhone");
     a.href = "tel:" + COMPANY.phoneIntl;
-    a.textContent = "اتصال " + COMPANY.phone;
+    a.textContent = tr("contact.call", "اتصال") + " " + COMPANY.phone;
     $("#year").textContent = new Date().getFullYear();
   }
 
@@ -885,7 +910,7 @@
     dept: null,
     history: {},
     open(id) {
-      const d = DEPARTMENTS.find((x) => x.id === id);
+      const d = DEPT_LIST.find((x) => x.id === id);
       if (!d) return;
       this.dept = d;
       $("#chatName").textContent = d.employee;
@@ -918,14 +943,14 @@
       document.body.style.overflow = "";
     },
     now() {
-      return new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+      return new Date().toLocaleTimeString(LANG === "en" ? "en-US" : "ar-EG", { hour: "2-digit", minute: "2-digit" });
     },
     bubble(who, text, time, skipAnim) {
       const el = document.createElement("div");
       el.className = "msg " + (who === "me" ? "me" : "bot");
       el.innerHTML = this.escape(text).replace(/\n/g, "<br>") +
         `<time>${time || this.now()}</time>` +
-        (who === "me" ? "" : `<button class="play-btn" type="button" aria-label="اسمع الرد" title="اسمع الرد بصوت">🔊</button>`);
+        (who === "me" ? "" : `<button class="play-btn" type="button" aria-label="${L("اسمع الرد")}" title="${L("اسمع الرد بصوت")}">🔊</button>`);
       if (skipAnim) el.style.animation = "none";
       $("#chatBody").appendChild(el);
       return el;
@@ -962,7 +987,7 @@
         Voice.play(txt, d);
         this.history[d.id].push({ who: "bot", text: txt, time: rt });
         if (this.history[d.id].length > 60) this.history[d.id] = this.history[d.id].slice(-60);
-        try { localStorage.setItem("vc-chat", JSON.stringify(this.history)); } catch (e) {}
+        try { localStorage.setItem(LANG === "en" ? "vc-chat-en" : "vc-chat", JSON.stringify(this.history)); } catch (e) {}
         $("#chatBody").scrollTop = $("#chatBody").scrollHeight;
       };
       if (AI.ready) {
@@ -977,10 +1002,11 @@
 
   /* ---------------- wiring ---------------- */
   function init() {
-    try { chat.history = JSON.parse(localStorage.getItem("vc-chat") || "{}") || {}; } catch (e) { chat.history = {}; }
+    const CHAT_KEY = LANG === "en" ? "vc-chat-en" : "vc-chat";
+    try { chat.history = JSON.parse(localStorage.getItem(CHAT_KEY) || "{}") || {}; } catch (e) { chat.history = {}; }
     heroKpis(); kpiCards(); deptCards(); contactInfo();
     animateKpis(); applyReveal(); headerScroll();
-    aiCheck();
+    if (LANG !== "en") aiCheck();
     Voice.init();
 
     document.addEventListener("click", (e) => {
@@ -1007,7 +1033,14 @@
     });
   }
 
-  if (typeof window !== "undefined") window.VC = { answer: answer, DEPARTMENTS: DEPARTMENTS, findItem: findItem, chat: chat, voice: Voice };
+  /* helpers the English department set (i18n.js) answers with */
+  window.VC_HELP = {
+    openPOs: openPOs, dueInvoices: dueInvoices, totalDue: totalDue, lowStock: lowStock,
+    totalStockValue: totalStockValue, bullets: bullets, fmt: fmt, num: num, fmtDate: fmtDate,
+    findItem: findItem, findCustomer: findCustomer, supForItem: supForItem
+  };
+
+  if (typeof window !== "undefined") window.VC = { answer: answer, DEPARTMENTS: DEPT_LIST, findItem: findItem, chat: chat, voice: Voice };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();

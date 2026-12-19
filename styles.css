@@ -341,3 +341,34 @@ section{scroll-margin-top:80px}
   }
   .hall-chip b{font-size:11px;color:var(--c,#5ef0a8)}
 }
+
+/* ---------- language toggle ---------- */
+.lang-toggle{
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+  min-width:44px;height:30px;padding:0 11px;border-radius:999px;
+  border:1px solid rgba(216,161,58,.55);background:rgba(255,255,255,.07);
+  color:#f3e3c0;font-size:12.5px;font-weight:700;text-decoration:none;
+  letter-spacing:.4px;white-space:nowrap;transition:.16s ease
+}
+.lang-toggle:hover,.lang-toggle:focus-visible{background:var(--gold);color:var(--navy);border-color:var(--gold);outline:none}
+@media (max-width:640px){
+  .topbar-in{gap:10px}
+  .lang-toggle{min-width:40px;height:28px;padding:0 9px;font-size:12px}
+  .pill-demo{font-size:10px;padding:2px 8px}
+}
+
+/* ---------- English typography ---------- */
+html[lang="en"] body{font-family:system-ui,-apple-system,"Segoe UI","Helvetica Neue",Arial,sans-serif}
+html[lang="en"] .hero h1{line-height:1.18;letter-spacing:-.5px;max-width:20ch}
+html[lang="en"] .lede{max-width:60ch;line-height:1.65}
+html[lang="en"] .hero-card-title{letter-spacing:0}
+html[lang="en"] .dept-q{line-height:1.5}
+html[lang="en"] .msg{line-height:1.6}
+html[lang="en"] .brand-text strong{letter-spacing:.1px}
+
+html[lang="en"] .lang-toggle{font-size:14px;font-family:"Segoe UI","Noto Kufi Arabic",Tahoma,system-ui,sans-serif}
+@media (max-width:640px){
+  html[lang="en"] .kpi b{font-size:18px}
+  html[lang="en"] .hero-kpi b{font-size:15px}
+  html[lang="en"] .kpi em{font-size:11px}
+}
