@@ -95,6 +95,7 @@
     "chat.placeholder": "Type your question…",
     "chat.yourMessage": "Your message",
     "chat.send": "Send",
+    "chat.sendText": "Send",
     "chat.mic": "Ask with the microphone",
     "chat.hearReply": "Play this answer",
     "chat.noscript": "This page needs JavaScript enabled in your browser.",
@@ -684,6 +685,14 @@
       if (attr) el.setAttribute(attr, EN[k]);
       else el.textContent = EN[k];
     });
+
+    var inp = document.getElementById("chatInput");
+    if (inp) {
+      inp.setAttribute("aria-label", EN["chat.yourMessage"]);
+      inp.setAttribute("placeholder", EN["chat.placeholder"]);
+    }
+    var sendBtn = document.querySelector("#chatForm button[type=submit]");
+    if (sendBtn) sendBtn.textContent = EN["chat.sendText"];
 
     var cur = document.getElementById("hallCur");
     if (cur) cur.textContent = EN["cur"];
